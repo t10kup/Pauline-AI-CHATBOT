@@ -185,18 +185,18 @@ Resource cleanup must be completed separately using the project’s cleanup inst
 - Why security controls should be evaluated individually.
 - How monitoring, alerts, and cost management support an AI deployment.
 
-## Current status
+## Project status
 
-- [x] Initial AWS deployment completed.
-- [x] Response-processing issue corrected.
-- [x] Six smoke tests passed on the earlier deployment.
-- [x] Application branding and system instructions personalized locally.
-- [x] All 15 unit tests passed after personalization.
+- [x] AWS infrastructure deployed using Terraform.
+- [x] Response-processing issue resolved.
+- [x] All six deployment smoke tests passed.
+- [x] Assistant instructions configured for technology, cloud, and cybersecurity questions.
+- [x] All 15 unit tests passed.
 - [x] Monitoring and alert configuration reviewed.
-- [ ] Personalized version redeployed and checked in the browser.
-- [ ] Updated code and documentation pushed to the new repository.
+- [x] Live application verified through browser testing.
+- [x] Source code, documentation, and screenshots published on GitHub.
 - [ ] Change-and-rollback exercise completed.
-- [ ] Resource cleanup confirmed.
+- [ ] AWS resource cleanup verified.
 
 The optional CI/CD exercise was deferred.
 
