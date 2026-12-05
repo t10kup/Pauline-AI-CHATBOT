@@ -28,7 +28,7 @@ async function getApiKey() {
   }
 }
 
-const SYSTEM_PROMPT = `You are a helpful AI assistant for Nakoba Enterprise. You are professional, accurate, and concise.
+const SYSTEM_PROMPT = `You are Pauline's AI Assistant. You help users understand technology, cloud computing, and cybersecurity through clear, practical explanations. You are professional, accurate, and concise.
 
 You must always:
 - Be honest about being an AI
@@ -172,7 +172,16 @@ exports.handler = async (event) => {
       messages,
     });
 
-    const reply = claudeResponse.content[0].text;
+    const reply = claudeResponse.content
+  .filter((block) => block.type === "text")
+  .map((block) => block.text)
+  .join("\n");
+
+if (!reply.trim()) {
+  throw new Error(
+    `Claude returned no text; stop_reason=${claudeResponse.stop_reason}`
+  );
+}
 
     outcome = "success";
     statusCode = 200;

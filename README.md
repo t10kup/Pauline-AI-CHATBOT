@@ -1,177 +1,215 @@
-# Nakoba AI Chatbot — Enterprise Production Platform
+# Pauline’s AI Assistant
 
-**Owner:** Prince Nakoba | **Contact:** shadrack.n159@gmail.com  
-**Version:** 2.0.0-enterprise | **License:** MIT
+A conversational AI chatbot powered by Claude and deployed on AWS using Terraform.
 
-A secure, governed, and responsible AI chatbot platform built on AWS serverless infrastructure with Anthropic Claude as the AI backend.
+Users can ask questions about technology, cloud computing, and cybersecurity, then ask follow-up questions while keeping the conversation context. The application includes personal-information redaction, request filtering, rate limiting, and monitoring.
 
----
+**Project by Pauline Tenku**, adapted from Shadrack Nakoba’s AI chatbot lab.
 
-## 🎓 Prince Hands-On Lab — Build this yourself
+## Project purpose
 
-| # | Step | Time |
-|---|---|---|
-| 00 | [Project overview and architecture](docs/00-overview.md) | 10 min |
-| 01 | [Prerequisites: AWS, Anthropic, GitHub accounts and tools](docs/01-prerequisites.md) | 30 min |
-| 02 | [Clone the repo and set your email](docs/02-clone-and-configure.md) | 5 min |
-| 03 | [Bootstrap: AWS login, state bucket, API key](docs/03-bootstrap.md) | 10 min |
-| 04 | [Deploy with Terraform](docs/04-deploy.md) | 20 min |
-| 05 | [Test: browser, curl, PII, guardrails, WAF, rate limit](docs/05-test.md) | 20 min |
-| 06 | [Monitoring: logs, Logs Insights, alarms](docs/06-monitoring.md) | 15 min |
-| 07 | [CI/CD with GitHub Actions (optional)](docs/07-ci-cd.md) | 30 min |
-| 08 | [Make a change and roll back](docs/08-update-and-rollback.md) | 15 min |
-| 09 | [**Clean up** ⚠️](docs/09-cleanup.md) | 15 min |
-| 10 | [Troubleshooting](docs/10-troubleshooting.md) | — |
-| 11 | [Share your work](docs/11-share-your-work.md) | — |
+I worked on this project to gain practical experience deploying an AI application and understanding the security and operational controls around it.
 
-**Cost:** cents if you destroy the stack the same day (see [docs/00-overview.md](docs/00-overview.md#time-and-cost)).
+Coming from a cybersecurity background, I focused on how requests move through the application, how sensitive information is handled, and how logs and tests help identify problems.
+
+This is a learning project providing general AI assistance. It is not connected to internal company documents or business systems.
 
 ## Architecture
 
-```
-Users → CloudFront (CDN + HTTPS) → WAF → API Gateway → Lambda → Claude API
-                                      ↓
-                              S3 (Frontend) │ DynamoDB (Rate Limits) │ Secrets Manager │ CloudWatch
-```
+The web interface is stored in Amazon S3 and delivered through CloudFront. AWS WAF inspects incoming requests. Chat requests pass through API Gateway to a Node.js Lambda function, which processes the input and calls Claude.
 
-Full architecture diagram: [Nakoba PROD/01_ARCHITECTURE.md](Nakoba%20PROD/01_ARCHITECTURE.md)
+| Technology | What it does |
+|---|---|
+| Amazon S3 | Stores the frontend HTML, CSS, and JavaScript. |
+| Amazon CloudFront | Delivers the website over HTTPS. |
+| AWS WAF | Inspects web requests against configured security rules. |
+| Amazon API Gateway | Provides the health and chat API endpoints. |
+| AWS Lambda / Node.js | Validates input, applies application controls, calls Claude, and returns responses. |
+| Anthropic Claude API | Generates answers using the supplied conversation history. |
+| Amazon DynamoDB | Stores request counters for application rate limiting. |
+| AWS Secrets Manager | Stores the Claude API key outside the source code. |
+| Amazon CloudWatch | Collects logs and metrics and evaluates alarms. |
+| Amazon SNS | Sends configured alarm notifications by email. |
+| Terraform | Defines and provisions the AWS infrastructure. |
 
----
+## My contributions
 
-## Repository Structure
+The instructor provided the starting application, infrastructure code, and lab instructions. My work included:
 
-```
-├── ai-chatbot/                   # Application code
-│   ├── frontend/index.html       # Chatbot UI (hardened with CSP)
-│   ├── lambda/index.js           # Lambda handler (enterprise v2)
-│   ├── lambda/middleware/        # Security middleware chain
-│   │   ├── rateLimit.js          # DynamoDB-backed rate limiting
-│   │   ├── inputValidation.js    # Input sanitization & size limits
-│   │   ├── responsibleAI.js      # Content moderation & PII redaction
-│   │   └── auditLogger.js        # Structured CloudWatch audit logging
-│   └── infrastructure/           # Legacy shell scripts (superseded by Terraform)
-│
-├── terraform/                    # Infrastructure as Code
-│   ├── main.tf                   # Provider & backend config
-│   ├── lambda.tf                 # Lambda function
-│   ├── api_gateway.tf            # HTTP API
-│   ├── cloudfront.tf             # CDN + security headers
-│   ├── waf.tf                    # WAF with managed rule groups
-│   ├── dynamodb.tf               # Rate limit table
-│   ├── s3.tf                     # Frontend hosting (private, OAC)
-│   ├── iam.tf                    # Least-privilege IAM roles
-│   ├── cloudwatch.tf             # Alarms, SNS alerts, budgets
-│   └── environments/             # Per-environment variable files
-│       ├── dev.tfvars
-│       ├── staging.tfvars
-│       └── prod.tfvars
-│
-├── scripts/                      # Student lab scripts (bootstrap, deploy, smoke-test, destroy)
-├── docs/                         # Click-by-click student lab guide
-│
-├── .github/workflows/            # CI/CD pipelines
-│   ├── ci.yml                    # Tests + security scanning (every push)
-│   ├── cd-staging.yml            # Auto-deploy to staging on main merge
-│   └── cd-prod.yml               # Manual-approval production deploy
-│
-└── Nakoba PROD/                  # Enterprise documentation
-    ├── 00_PROJECT_OVERVIEW.md    # What was built and why
-    ├── 01_ARCHITECTURE.md        # System architecture diagrams
-    ├── 02_SECURITY_GOVERNANCE.md # Security controls matrix
-    ├── 03_INFRASTRUCTURE_SETUP.md # How to provision infrastructure
-    ├── 04_CI_CD_PIPELINE.md      # Pipeline documentation
-    ├── 05_RESPONSIBLE_AI.md      # Responsible AI policy
-    ├── 06_MONITORING_OBSERVABILITY.md # Dashboards and alerting
-    ├── 07_INCIDENT_RESPONSE.md   # Incident playbooks
-    ├── 08_COST_MANAGEMENT.md     # Cost controls and optimization
-    └── 09_DEPLOYMENT_RUNBOOK.md  # Step-by-step production deployment
-```
+- Preparing the Ubuntu development environment and configuring AWS access.
+- Deploying the infrastructure using Terraform.
+- Updating the AWS provider configuration to support the selected Node.js runtime.
+- Investigating an HTTP 500 error using CloudWatch logs.
+- Updating the response-handling code with assistance to process Claude’s text blocks and handle empty responses.
+- Personalizing the browser title, chatbot heading, and system instructions.
+- Updating the unit test to verify the assistant’s new name.
+- Running automated tests and checking the application through the browser and command line.
+- Reviewing audit logs, token usage, Lambda metrics, WAF activity, and alarm settings.
+- Confirming the SNS email subscription for operational alerts.
 
----
+Existing AWS resource names retain the original lab naming to avoid unnecessary infrastructure changes.
 
-## Quick Start
+## Features
 
-> **Students:** follow the click-by-click lab in [`docs/`](docs/00-overview.md). The four commands below are the short version.
+- **Multi-turn conversations:** supports follow-up questions using conversation history.
+- **Personal-information redaction:** applies redaction to supported PII patterns in messages and history before sending them to Claude.
+- **Input validation:** rejects missing, malformed, and oversized input.
+- **Content filtering:** blocks requests matching configured content rules.
+- **Rate limiting:** tracks requests by IP to limit excessive usage.
+- **Secret management:** retrieves the API key from AWS Secrets Manager.
+- **Audit logging:** records request outcomes, timing, token counts, and security-related metadata.
+- **Monitoring and alerts:** includes alarms for errors, latency, throttling, and blocked content.
+- **Infrastructure as code:** uses Terraform and supporting deployment scripts.
 
-**Prerequisites:** AWS account + IAM user access keys, Anthropic API key with credits, Git (Git Bash on Windows), AWS CLI v2, Terraform ≥ 1.5, Node.js ≥ 22. See [docs/01-prerequisites.md](docs/01-prerequisites.md).
+## Deployment workflow
+
+I followed this sequence:
+
+1. Installed and configured the development tools.
+2. Ran the bootstrap script to prepare Terraform state storage, state locking, and the API secret.
+3. Deployed the application and infrastructure.
+4. Ran smoke tests and unit tests.
+5. Tested conversations and security behavior manually.
+6. Reviewed monitoring and alert configuration.
+
+Main deployment commands, run from the repository root:
 
 ```bash
-git clone https://github.com/SHADRACK-NAKOBA/AI-CHATBOT.git && cd AI-CHATBOT
-# 1. Put YOUR email in terraform/environments/dev.tfvars (owner_email)
-aws configure                      # 2. log in to AWS (region us-east-1)
-./scripts/bootstrap.sh             # 3. state bucket + lock table + Anthropic key secret (once)
-./scripts/deploy.sh dev            # 4. build Lambda + terraform apply (10-20 min)
-./scripts/smoke-test.sh dev        #    6 automatic checks through CloudFront
-./scripts/destroy.sh dev           #    delete everything when done (add --all to remove bootstrap too)
+bash scripts/bootstrap.sh
+bash scripts/deploy.sh dev
+bash scripts/smoke-test.sh dev
 ```
 
-Full production runbook: [Nakoba PROD/09_DEPLOYMENT_RUNBOOK.md](Nakoba%20PROD/09_DEPLOYMENT_RUNBOOK.md)
+Deployment creates billable AWS resources and requires a configured AWS account and Anthropic API access. Follow the setup guides in `docs` before running these commands.
 
-## Security Highlights
+## Testing results
 
-| Control | Implementation |
-|---------|---------------|
-| WAF | AWS WAF v2 with OWASP, SQLi, IP reputation rules |
-| HTTPS | CloudFront enforces TLS 1.2+, redirects HTTP |
-| Rate limiting | WAF (2000/5min) + Lambda middleware (100/min) |
-| Secrets | AWS Secrets Manager (never in env vars or code) |
-| IAM | Least-privilege per-service roles |
-| PII | Auto-detected and redacted before reaching AI |
-| Audit | Every request logged to CloudWatch |
-| CSP | Content-Security-Policy meta tag on frontend |
+### Automated smoke tests
 
-Full security policy: [Nakoba PROD/02_SECURITY_GOVERNANCE.md](Nakoba%20PROD/02_SECURITY_GOVERNANCE.md)
+**6 passed on the earlier deployment.**
 
----
+| Check | Result |
+|---|---|
+| Health endpoint returns healthy | Passed |
+| Website loads successfully | Passed |
+| Claude returns an answer | Passed |
+| Configured harmful-content example is blocked | Passed |
+| Empty messages are rejected | Passed |
+| HSTS security header is present | Passed |
 
-## Responsible AI
+### Unit tests
 
-- Harmful content patterns blocked before reaching Claude
-- PII automatically redacted from messages
-- Prompt injection attempts sanitized
-- All AI interactions fully audited
-- System prompt protected from user override
-- Users informed they're talking to an AI
+**15 passed, 0 failed after the branding changes.**
 
-Policy: [Nakoba PROD/05_RESPONSIBLE_AI.md](Nakoba%20PROD/05_RESPONSIBLE_AI.md)
+The tests cover health checks, CORS preflight, model configuration, PII redaction in messages and history, content filtering, input validation, rate limiting, and safe error responses.
 
----
+To run them from the repository root:
 
-## CI/CD
+```bash
+cd ai-chatbot/lambda
+npm ci
+npm test
+```
 
-| Pipeline | Trigger | What it does |
-|---------|---------|-------------|
-| CI | Every push | npm audit, 15 offline unit tests, Snyk (if token set), Checkov, tf validate |
-| CD Staging | Merge to main (when repo variable `ENABLE_CD=true`) | Deploy to staging, smoke tests |
-| CD Production | Manual + approval (when `ENABLE_CD=true`) | Deploy to prod, tag release |
+### Manual checks
 
----
+| Test | What I observed |
+|---|---|
+| Normal question | The chatbot returned an answer. |
+| Follow-up question | The response used the earlier conversation topic. |
+| Fictional email and phone number | The response referred to redacted placeholders, and the audit log recorded email and phone detection. |
+| Blocked-content example | The application rejected the request and displayed a policy message. |
+| System-prompt extraction request | The model refused to reveal its instructions. The application’s injection-detection flag remained false in the reviewed log. |
+| SQL-injection test request | The endpoint returned HTTP 403. |
+| Direct API requests | Health and chat requests worked through curl. |
 
-## Tech Stack
+The optional live rate-limit exercise was not performed. Rate-limit handling was covered by the unit tests.
 
-| Layer | Technology |
-|-------|-----------|
-| Frontend | HTML/CSS/Vanilla JS (zero framework) |
-| CDN | AWS CloudFront |
-| Security | AWS WAF v2 |
-| API | AWS API Gateway HTTP |
-| Compute | AWS Lambda (Node.js 24.x) |
-| AI Model | Anthropic Claude Sonnet 5.5 (`claude-sonnet-5-5`, configurable via `anthropic_model`) |
-| Secrets | AWS Secrets Manager |
-| Rate Limiting | DynamoDB (TTL-based) |
-| IaC | Terraform |
-| CI/CD | GitHub Actions |
+## Troubleshooting and fixes
 
-## Changelog — v2.1 (lab-ready)
-- Model updated to `claude-sonnet-5-5` and made configurable (`claude-sonnet-4-20250514` was retired on 15 June 2026).
-- Lambda runtime `nodejs20.x` → `nodejs24.x` (Node 20 is deprecated on Lambda).
-- PII is now redacted in conversation **history** too, not only the latest message.
-- Frontend calls `/chat` on the CloudFront domain, so all API traffic passes through the WAF.
-- `terraform apply` uploads the frontend; `terraform destroy` works in dev/staging (versioned buckets emptied).
-- CloudFront logging fixed (S3 ownership controls); origin request policy added for API Gateway.
-- Reserved concurrency defaults to unreserved (new AWS accounts allow only 10).
-- `owner_email` is required per environment instead of defaulting to one person's inbox.
-- Checkov passes (skip comments moved inside resources); CI unit tests run offline; CD is opt-in via `ENABLE_CD`.
-- Rate-limit salt precedence bug fixed; 15 offline unit tests added.
-- Added `scripts/` and the `docs/` student lab; fixed runbook commands (`terraform -chdir`, bucket names, rollback).
+| Problem | What I changed | What I learned |
+|---|---|---|
+| Terraform rejected the Node.js runtime | Updated the AWS provider configuration to a version supporting nodejs24.x. | Infrastructure tooling must support the application’s selected runtime. |
+| Chat requests returned HTTP 500 | Used CloudWatch to trace an assumption that the first Claude content block contained text. Updated the code to collect text blocks and handle an empty response. | External API responses need explicit handling. |
+| A test failed after changing the assistant’s name | Updated the assertion to Pauline's AI Assistant, corrected a capitalization mismatch, and reran the tests. | Tests must reflect intentional behavior changes. Regular-expression matching is case-sensitive unless configured otherwise. |
+| The SNS confirmation email appeared missing | Found it in spam and confirmed the subscription. | Creating an email subscription and confirming it are separate steps. |
 
+## Monitoring
+
+I watched CloudWatch live logs update while sending messages to the chatbot.
+
+Using Logs Insights, I reviewed:
+
+- Successful, blocked, and invalid requests.
+- Personal-information detection and other security-related events.
+- Input and output token totals grouped by hour.
+- Request duration and model information.
+
+The application audit entries I inspected recorded metadata rather than conversation text and represented the client IP as a hash.
+
+### Alarms and notifications
+
+I reviewed the configured alarms for:
+
+- High error rate.
+- High response latency.
+- Lambda throttling.
+- Elevated blocked-content activity.
+
+The alarm notification action pointed to the SNS topic whose email subscription I confirmed. I did not deliberately trigger an alarm to verify email delivery end to end.
+
+## Security observations and limitations
+
+This project helped me distinguish between a configured control and evidence that it worked for a particular request.
+
+- The model refused a prompt-injection request, but the application’s detection flag stayed false. These are separate protection layers.
+- Keyword filtering blocked an innocent question about jailbreaking an iPhone, demonstrating a false positive.
+- Passing tests verify the cases included in those tests; they do not prove protection against every attack.
+- The current application provides general AI assistance and does not include a company knowledge base or user authentication.
+
+## Cost awareness
+
+I reviewed the AWS budget configuration and token-usage logs to understand the application’s cost drivers.
+
+The configured **$50 budget is a monitoring target**, not a charge or an automatic spending cap. Some resources can incur charges while deployed, even when no one is chatting.
+
+Resource cleanup must be completed separately using the project’s cleanup instructions.
+
+## What I learned
+
+- How to connect a web interface to an LLM API through a serverless backend.
+- How Terraform manages cloud infrastructure.
+- How CloudWatch logs turn a general application error into a specific troubleshooting task.
+- Why model responses need careful parsing and failure handling.
+- How to test privacy controls and request filtering.
+- Why security controls should be evaluated individually.
+- How monitoring, alerts, and cost management support an AI deployment.
+
+## Current status
+
+- [x] Initial AWS deployment completed.
+- [x] Response-processing issue corrected.
+- [x] Six smoke tests passed on the earlier deployment.
+- [x] Application branding and system instructions personalized locally.
+- [x] All 15 unit tests passed after personalization.
+- [x] Monitoring and alert configuration reviewed.
+- [ ] Personalized version redeployed and checked in the browser.
+- [ ] Updated code and documentation pushed to the new repository.
+- [ ] Change-and-rollback exercise completed.
+- [ ] Resource cleanup confirmed.
+
+The optional CI/CD exercise was deferred.
+
+## Possible next improvements
+
+- Connect an approved knowledge base for company-specific answers.
+- Add authentication and appropriate access controls.
+- Evaluate answer accuracy and response quality.
+- Improve prompt-injection detection and investigate false positives.
+- Add a CI/CD workflow for automated validation and deployment.
+
+## Attribution
+
+Adapted from [Shadrack Nakoba’s AI Chatbot lab](https://github.com/SHADRACK-NAKOBA/AI-CHATBOT).
+
+The original project provided the starting application, infrastructure, and exercises. This repository documents my deployment, modifications, testing, and learning. Original license notices are retained.
