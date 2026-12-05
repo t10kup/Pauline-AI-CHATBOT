@@ -195,8 +195,8 @@ Resource cleanup must be completed separately using the project’s cleanup inst
 - [x] Monitoring and alert configuration reviewed.
 - [x] Live application verified through browser testing.
 - [x] Source code, documentation, and screenshots published on GitHub.
-- [ ] Change-and-rollback exercise completed.
-- [ ] AWS resource cleanup verified.
+- [x] Change-and-rollback exercise completed.
+- [x] AWS resource cleanup verified.
 
 The optional CI/CD exercise was deferred.
 
