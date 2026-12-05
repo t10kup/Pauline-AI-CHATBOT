@@ -208,6 +208,28 @@ The optional CI/CD exercise was deferred.
 - Improve prompt-injection detection and investigate false positives.
 - Add a CI/CD workflow for automated validation and deployment.
 
+## Screenshots
+
+### Pauline’s AI Assistant
+
+![Personalized chatbot](docs/images/pauline-ai-assistant.png.png)
+
+### PII redaction
+
+![PII redaction test](docs/images/pii-redaction.png.png)
+
+### Content filtering
+
+![Blocked request](docs/images/content-filtering.png.png)
+
+### System-prompt refusal
+
+![System-prompt refusal](docs/images/system-prompt-refusal.png.png)
+
+### Smoke tests
+
+![Six smoke tests passed](docs/images/smoke-tests.png.png)
+
 ## Attribution
 
 Adapted from [Shadrack Nakoba’s AI Chatbot lab](https://github.com/SHADRACK-NAKOBA/AI-CHATBOT).
