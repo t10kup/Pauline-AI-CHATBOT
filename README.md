@@ -1,4 +1,4 @@
-# Pauline’s AI Assistant
+# Pauline AI Chatbot
 
 A conversational AI chatbot powered by Claude and deployed on AWS using Terraform.
 
